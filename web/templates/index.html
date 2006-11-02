@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Spoofing Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .upload-section {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .genuine {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .spoofed {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Audio Spoofing Detection</h1>
+        <div class="upload-section">
+            <h2>Upload Audio File</h2>
+            <input type="file" id="audioFile" accept="audio/*">
+            <button onclick="analyzeAudio()">Analyze</button>
+        </div>
+        <div id="loading" class="loading">
+            Analyzing audio file...
+        </div>
+        <div id="result" class="result">
+            <h3>Results:</h3>
+            <p><strong>Prediction:</strong> <span id="prediction"></span></p>
+            <p><strong>Confidence Scores:</strong></p>
+            <p>Genuine Score: <span id="genuineScore"></span></p>
+            <p>Spoof Score: <span id="spoofScore"></span></p>
+        </div>
+    </div>
+
+    <script>
+        function analyzeAudio() {
+            const fileInput = document.getElementById('audioFile');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select an audio file');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                
+                // Update results
+                document.getElementById('prediction').textContent = data.prediction;
+                document.getElementById('genuineScore').textContent = data.scores[0].toFixed(4);
+                document.getElementById('spoofScore').textContent = data.scores[1].toFixed(4);
+
+                // Update result box style
+                resultDiv.className = 'result ' + (data.label === 0 ? 'genuine' : 'spoofed');
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error analyzing audio: ' + error);
+            });
+        }
+    </script>
+</body>
+</html>
